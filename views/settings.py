@@ -114,6 +114,8 @@ def _account(uid, prof):
     st.divider()
     if st.button(t("logout"), key="set_logout", icon=":material/logout:"):
         st.session_state.user = None
+        st.session_state.dark_pref = False          # ออกจากระบบ → กลับธีมเริ่มต้น (สว่าง) จนกว่าจะเข้าสู่ระบบอีกครั้ง
+        st.session_state.pop("_profile_uid", None)
         st.session_state.settings_open = False
         st.rerun()
 

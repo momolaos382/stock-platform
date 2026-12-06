@@ -10,7 +10,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from core import data, theme, valuation
+from core import data, theme, valuation, watch
 from core.i18n import t
 from core.ui import big, change_html, esc, md, money, num, ok, pct, tile
 from views import company
@@ -62,6 +62,7 @@ def header(sym, info, price, cur):
        f'<div><div class="px">{money(price, cur)}</div>'
        f'<div style="text-align:right;font-weight:700;font-size:.9rem">{change_html(chg)} '
        f'<span class="muted">{t("today")}</span></div></div></div>')
+    watch.button(sym, key=f"watch_{sym}")
 
 
 def _tiles(a, cur):
@@ -286,7 +287,6 @@ def render():
 
     st.write("")
     header(sym, info, a["price"], cur)
-    st.write("")
     _tiles(a, cur)
 
     tab_sum, tab_fin, tab_co, tab_news = st.tabs([t("tab_summary"), t("tab_financials"),

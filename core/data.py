@@ -260,11 +260,12 @@ def _news(tk, limit=12) -> list:
         c = it.get("content", it) or {}
         url = (c.get("clickThroughUrl") or {}).get("url") or (c.get("canonicalUrl") or {}).get("url") or c.get("link")
         thumb = None
+        img = (c.get("thumbnail") or {}).get("originalUrl")          # รูปขนาดเต็ม (ใช้เป็นรูปข่าวเด่น)
         for r in ((c.get("thumbnail") or {}).get("resolutions") or []):
             if r.get("tag") == "170x128":
                 thumb = r.get("url")
         if c.get("title") and url:
-            out.append({"title": c["title"], "summary": c.get("summary") or "", "url": url, "thumb": thumb,
+            out.append({"title": c["title"], "summary": c.get("summary") or "", "url": url, "thumb": thumb, "img": img or thumb,
                         "publisher": (c.get("provider") or {}).get("displayName") or c.get("publisher") or "",
                         "date": (c.get("pubDate") or "")[:10]})
     return out

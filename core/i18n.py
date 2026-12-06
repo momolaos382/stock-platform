@@ -11,7 +11,7 @@ TEXT = {
     "app_title":      {"lo": "ແພລັດຟອມປະເມີນມູນຄ່າຮຸ້ນ ແລະ ຈັດສັນພອດ", "en": "Stock Valuation & Portfolio Platform"},
     "language":       {"lo": "ພາສາ", "en": "Language"},
     "dark_mode":      {"lo": "ໂໝດມືດ", "en": "Dark mode"},
-    "theme":          {"lo": "ທີມສີ", "en": "Theme"},
+    "theme":          {"lo": "ຮູບແບບສີ", "en": "Theme"},
     "theme_dark":     {"lo": "ມືດ", "en": "Dark"},
     "theme_light":    {"lo": "ສະຫວ່າງ", "en": "Light"},
     "menu":           {"lo": "ເມນູ", "en": "Menu"},
@@ -42,6 +42,9 @@ TEXT = {
     "page_quiz":      {"lo": "ແບບປະເມີນຜູ້ລົງທຶນ", "en": "Investor Risk Profile"},
     "page_portfolio": {"lo": "ຈັດສັນພອດ", "en": "Portfolio Allocation"},
     "page_learn":     {"lo": "ຄວາມຮູ້ການລົງທຶນ", "en": "Investing Basics"},
+    "page_ranking":   {"lo": "ພອດຈັດອັນດັບ LSX", "en": "LSX Ranking Portfolio"},
+    "page_dca":       {"lo": "ຈຳລອງ DCA", "en": "DCA Simulator"},
+    "page_goals":     {"lo": "ວາງແຜນເປົ້າໝາຍ", "en": "Goal Planner"},
 
     # ---------- ແຖບເມນູ ----------
     "brand_tag":      {"lo": "ວິເຄາະຮຸ້ນແບບເນັ້ນຄຸນຄ່າ", "en": "Value investing toolkit"},
@@ -220,8 +223,8 @@ TEXT = {
     "ln_calc_years":  {"lo": "ຈຳນວນປີ", "en": "Years"},
     "ln_calc_rate":   {"lo": "ຜົນຕອບແທນຕໍ່ປີ", "en": "Return a year"},
     "ln_calc_final":  {"lo": "ມູນຄ່າຫຼັງ {y} ປີ", "en": "Value after {y} years"},
-    "ln_calc_final_sub": {"lo": "ເງິນທີ່ໃສ່ + ຜົນຕອບແທນ", "en": "money put in + growth"},
-    "ln_calc_paid":   {"lo": "ເງິນທີ່ໃສ່ທັງໝົດ", "en": "Money put in"},
+    "ln_calc_final_sub": {"lo": "ເງິນລົງທຶນ + ຜົນຕອບແທນ", "en": "money put in + growth"},
+    "ln_calc_paid":   {"lo": "ເງິນລົງທຶນທັງໝົດ", "en": "Money put in"},
     "ln_calc_paid_sub": {"lo": "ເງິນເລີ່ມຕົ້ນ + ລາຍເດືອນ", "en": "starting amount + monthly"},
     "ln_calc_gain":   {"lo": "ຜົນຕອບແທນທີ່ໄດ້", "en": "Growth earned"},
     "ln_calc_gain_sub": {"lo": "{p}% ຂອງມູນຄ່າສຸດທ້າຍ", "en": "{p}% of the final value"},
@@ -290,7 +293,7 @@ TEXT = {
               "- **ແບ່ງເທົ່າກັນ**: ທຸກຕົວໄດ້ນ້ຳໜັກເທົ່າກັນ.  \n"
               "- **ຄວາມສ່ຽງຕ່ຳສຸດ**: ຊອກນ້ຳໜັກທີ່ເຮັດໃຫ້ຄວາມຜັນຜວນຂອງພອດຕ່ຳທີ່ສຸດ.  \n"
               "- **ຄຸ້ມຄ່າຄວາມສ່ຽງສູງສຸດ**: ຊອກນ້ຳໜັກທີ່ເຮັດໃຫ້ Sharpe ສູງທີ່ສຸດ.  \n\n"
-              "ເງື່ອນໄຂ: ບໍ່ຂາຍຊ໊ອດ ແລະ ຮຸ້ນ 1 ຕົວບໍ່ເກີນ {cap}% ຂອງສ່ວນຮຸ້ນ. ສັດສ່ວນປະເພດຊັບສິນມາຈາກລະດັບຄວາມສ່ຽງ.  \n"
+              "ເງື່ອນໄຂ: ບໍ່ຂາຍຊອດ (short selling) ແລະ ຮຸ້ນ 1 ຕົວບໍ່ເກີນ {cap}% ຂອງສ່ວນຮຸ້ນ. ສັດສ່ວນປະເພດຊັບສິນມາຈາກລະດັບຄວາມສ່ຽງ.  \n"
               "ຜົນຕອບແທນໃນອະດີດບໍ່ໄດ້ຮັບປະກັນອະນາຄົດ; ຕົວເລກນີ້ໃຊ້ເພື່ອປຽບທຽບເທົ່ານັ້ນ.",
         "en": "Computed from {days} daily closing prices (dividends included), following Markowitz portfolio theory.  \n"
               "**Expected return** = average past daily return × 252. **Volatility** comes from the covariance of every pair of stocks.  \n"
@@ -311,7 +314,7 @@ TEXT = {
     "rk_beta_sub":    {"lo": "ເທົ່າຂອງການເໜັງຕີງຂອງ {b}", "en": "times the moves of {b}"},
     "rk_no_bench":    {"lo": "ບໍ່ມີຂໍ້ມູນຕະຫຼາດໃຫ້ທຽບ", "en": "no market data to compare"},
     "rk_var":         {"lo": "VaR 95% (1 ມື້)", "en": "VaR 95% (1 day)"},
-    "rk_var_sub":     {"lo": "ຂາດທຶນຕໍ່ມື້ ໃນມື້ທີ່ຮ້າຍ 5%", "en": "daily loss on the worst 5% of days"},
+    "rk_var_sub":     {"lo": "ຂາດທຶນຕໍ່ມື້ ໃນ 5% ຂອງມື້ທີ່ຮ້າຍແຮງທີ່ສຸດ", "en": "daily loss on the worst 5% of days"},
     "rk_mdd":         {"lo": "ຂາດທຶນສູງສຸດ", "en": "Max drawdown"},
     "rk_growth_title": {"lo": "ເງິນ 100 ເຕີບໂຕເປັນເທົ່າໃດ", "en": "Growth of 100"},
     "rk_growth_sub":  {"lo": "ທຽບກັບຕະຫຼາດ, ລວມເງິນປັນຜົນ", "en": "Against the market, dividends included"},
@@ -321,8 +324,8 @@ TEXT = {
     "rk_hist_sub":    {"lo": "ຈຳນວນມື້ ຕາມ % ປ່ຽນແປງຕໍ່ມື້", "en": "Number of days by daily % change"},
     "rk_calc_title":  {"lo": "ຖ້າລົງທຶນເທົ່ານີ້ ອາດຂາດທຶນເທົ່າໃດ", "en": "What could this investment lose"},
     "rk_calc_amount": {"lo": "ຈຳນວນເງິນລົງທຶນ", "en": "Amount invested"},
-    "rk_calc_day":    {"lo": "ໃນ 1 ມື້ທີ່ຮ້າຍ (VaR 95%)", "en": "On a bad day (VaR 95%)"},
-    "rk_calc_month":  {"lo": "ໃນ 1 ເດືອນທີ່ຮ້າຍ (VaR 95%)", "en": "In a bad month (VaR 95%)"},
+    "rk_calc_day":    {"lo": "ໃນ 1 ມື້ທີ່ຮ້າຍແຮງ (VaR 95%)", "en": "On a bad day (VaR 95%)"},
+    "rk_calc_month":  {"lo": "ໃນ 1 ເດືອນທີ່ຮ້າຍແຮງ (VaR 95%)", "en": "In a bad month (VaR 95%)"},
     "rk_calc_worst":  {"lo": "ຖ້າຊ້ຳຮອຍການຕົກໜັກສຸດໃນອະດີດ", "en": "If the worst past fall repeats"},
     "rk_stats_title": {"lo": "ຕົວເລກເພີ່ມເຕີມ", "en": "More numbers"},
     "rk_s_return":    {"lo": "ຜົນຕອບແທນສະເລ່ຍຕໍ່ປີ", "en": "Return per year"},
@@ -332,13 +335,13 @@ TEXT = {
     "rk_s_cvar":      {"lo": "CVaR 95% (1 ມື້)", "en": "CVaR 95% (1 day)"},
     "rk_s_downside":  {"lo": "ຄວາມຜັນຜວນຂາລົງ", "en": "Downside volatility"},
     "rk_s_best":      {"lo": "ມື້ທີ່ດີທີ່ສຸດ", "en": "Best day"},
-    "rk_s_worst":     {"lo": "ມື້ທີ່ຮ້າຍທີ່ສຸດ", "en": "Worst day"},
+    "rk_s_worst":     {"lo": "ມື້ທີ່ຮ້າຍແຮງທີ່ສຸດ", "en": "Worst day"},
     "rk_s_up":        {"lo": "ສັດສ່ວນມື້ທີ່ລາຄາຂຶ້ນ", "en": "Share of up days"},
     "rk_method":      {
         "lo": "ຄິດໄລ່ຈາກລາຄາປິດລາຍວັນ {days} ມື້ (ລວມເງິນປັນຜົນ).  \n"
               "**ຄວາມຜັນຜວນ** = ສ່ວນບ່ຽງເບນມາດຕະຖານຂອງຜົນຕອບແທນລາຍວັນ × √252. ຕ່ຳກວ່າ 20% = ສ່ຽງຕ່ຳ, ສູງກວ່າ 35% = ສ່ຽງສູງ.  \n"
               "**Beta** = ຄວາມແປຜັນຮ່ວມກັບ {b} ÷ ຄວາມແປຜັນຂອງ {b}. ສູງກວ່າ 1 = ເໜັງຕີງແຮງກວ່າຕະຫຼາດ.  \n"
-              "**VaR 95%** = ຂາດທຶນຕໍ່ມື້ທີ່ຈຸດ 5% ຮ້າຍທີ່ສຸດໃນອະດີດ; **CVaR** = ຄ່າສະເລ່ຍຂອງມື້ທີ່ຮ້າຍກວ່ານັ້ນ.  \n"
+              "**VaR 95%** = ຂາດທຶນຕໍ່ມື້ທີ່ຈຸດ 5% ທີ່ຮ້າຍແຮງທີ່ສຸດໃນອະດີດ; **CVaR** = ຄ່າສະເລ່ຍຂອງມື້ທີ່ຮ້າຍແຮງກວ່ານັ້ນ.  \n"
               "**ຂາດທຶນສູງສຸດ** = ການຕົກຈາກຈຸດສູງສຸດຫາຈຸດຕ່ຳສຸດທີ່ເລິກທີ່ສຸດ.  \n"
               "**Sharpe** = (ຜົນຕອບແທນຕໍ່ປີ − {rf}%) ÷ ຄວາມຜັນຜວນ.  \n\n"
               "ທັງໝົດແມ່ນສະຖິຕິໃນອະດີດ ບໍ່ໄດ້ຮັບປະກັນອະນາຄົດ.",
@@ -456,21 +459,21 @@ TEXT = {
     "co_title":       {"lo": "ຕຳແໜ່ງ", "en": "Title"},
     "co_age":         {"lo": "ອາຍຸ", "en": "Age"},
     "co_pay":         {"lo": "ຄ່າຕອບແທນ/ປີ", "en": "Pay/year"},
-    "co_pay_note":    {"lo": "ຄ່າຕອບແທນຕາມທີ່ລາຍງານໃນປີບັນຊີຫຼ້າສຸດ (ບໍ່ລວມຫຸ້ນທີ່ໄດ້ຮັບ)", "en": "Pay as reported for the latest fiscal year (excludes stock awards)"},
-    "co_own":         {"lo": "ໂຄງສ້າງຜູ້ຖືຫຸ້ນ", "en": "Ownership structure"},
+    "co_pay_note":    {"lo": "ຄ່າຕອບແທນຕາມທີ່ລາຍງານໃນປີບັນຊີຫຼ້າສຸດ (ບໍ່ລວມຮຸ້ນທີ່ໄດ້ຮັບ)", "en": "Pay as reported for the latest fiscal year (excludes stock awards)"},
+    "co_own":         {"lo": "ໂຄງສ້າງຜູ້ຖືຮຸ້ນ", "en": "Ownership structure"},
     "co_own_inst":    {"lo": "ສະຖາບັນ / ກອງທຶນ", "en": "Institutions / funds"},
     "co_own_ins":     {"lo": "ຜູ້ບໍລິຫານ ແລະ ຄົນໃນ", "en": "Insiders"},
     "co_own_other":   {"lo": "ນັກລົງທຶນທົ່ວໄປ", "en": "Public / other"},
-    "co_inst_count":  {"lo": "ມີສະຖາບັນຖືຫຸ້ນທັງໝົດ {n} ແຫ່ງ", "en": "{n} institutions hold this stock"},
-    "co_inst":        {"lo": "ສະຖາບັນທີ່ຖືຫຸ້ນຫຼາຍສຸດ", "en": "Top institutional holders"},
-    "co_funds":       {"lo": "ກອງທຶນທີ່ຖືຫຸ້ນຫຼາຍສຸດ", "en": "Top fund holders"},
+    "co_inst_count":  {"lo": "ມີສະຖາບັນຖືຮຸ້ນທັງໝົດ {n} ແຫ່ງ", "en": "{n} institutions hold this stock"},
+    "co_inst":        {"lo": "ສະຖາບັນທີ່ຖືຮຸ້ນຫຼາຍສຸດ", "en": "Top institutional holders"},
+    "co_funds":       {"lo": "ກອງທຶນທີ່ຖືຮຸ້ນຫຼາຍສຸດ", "en": "Top fund holders"},
     "co_holder":      {"lo": "ຜູ້ຖື", "en": "Holder"},
-    "co_pct":         {"lo": "% ຂອງຫຸ້ນ", "en": "% held"},
-    "co_shares":      {"lo": "ຈຳນວນຫຸ້ນ", "en": "Shares"},
+    "co_pct":         {"lo": "% ຂອງຮຸ້ນ", "en": "% held"},
+    "co_shares":      {"lo": "ຈຳນວນຮຸ້ນ", "en": "Shares"},
     "co_value":       {"lo": "ມູນຄ່າ", "en": "Value"},
     "co_chg":         {"lo": "ປ່ຽນແປງ", "en": "Change"},
     "co_reported":    {"lo": "ຂໍ້ມູນລາຍງານເມື່ອ {d}", "en": "As reported on {d}"},
-    "co_insiders":    {"lo": "ຜູ້ບໍລິຫານທີ່ຖືຫຸ້ນ", "en": "Insider holdings"},
+    "co_insiders":    {"lo": "ຜູ້ບໍລິຫານທີ່ຖືຮຸ້ນ", "en": "Insider holdings"},
     "co_last_tx":     {"lo": "ຊື້ຂາຍລ່າສຸດ", "en": "Last trade"},
     "co_tx":          {"lo": "ການຊື້ຂາຍຂອງຜູ້ບໍລິຫານ", "en": "Insider transactions"},
     "co_date":        {"lo": "ວັນທີ", "en": "Date"},
@@ -499,7 +502,7 @@ TEXT = {
     "rs_sub":         {"lo": "ລາຍໄດ້ມາຈາກທຸລະກິດໃດແດ່ (ປີບັນຊີຫຼ້າສຸດ)", "en": "Where the revenue comes from (latest fiscal year)"},
     "rs_product":     {"lo": "ສິນຄ້າ/ບໍລິການ", "en": "Products"},
     "rs_segment":     {"lo": "ກຸ່ມທຸລະກິດ", "en": "Segments"},
-    "rs_region":      {"lo": "ພູມິພາກ", "en": "Regions"},
+    "rs_region":      {"lo": "ພາກພື້ນ", "en": "Regions"},
     "rs_other":       {"lo": "ອື່ນໆ", "en": "Other"},
     "rs_deduction":   {"lo": "ສັດສ່ວນຂ້າງເທິງເປັນຍອດກ່ອນຫັກ {name} {v} → ລາຍໄດ້ສຸດທິ {total}", "en": "Shares above are before deducting {name} of {v} → net revenue {total}"},
     "rs_history":     {"lo": "ຍ້ອນຫຼັງ 3 ປີ", "en": "Last 3 years"},

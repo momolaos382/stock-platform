@@ -154,7 +154,6 @@ def render():
         return
 
     _tiles(a, bench_name)
-    st.write("")
 
     left, right = st.columns([2, 1])
     with left, st.container(key="card_growth"):

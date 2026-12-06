@@ -8,7 +8,7 @@ import numpy as np
 import streamlit as st
 
 # ลำดับหน้าในเมนู (ต้องตรงกับ PAGES ใน app.py)
-PAGE_ORDER = ["page_home", "page_valuation", "page_risk", "page_quiz", "page_portfolio", "page_lao", "page_learn"]
+PAGE_ORDER = ["page_home", "page_valuation", "page_risk", "page_quiz", "page_portfolio", "page_ranking", "page_dca", "page_goals", "page_lao", "page_learn"]
 
 CURRENCY = {"USD": "$", "THB": "฿", "EUR": "€", "GBP": "£", "JPY": "¥", "CNY": "¥", "HKD": "HK$", "LAK": "₭"}
 

@@ -230,7 +230,6 @@ def render():
     w, s = results[method]["w"], results[method]["stats"]
     last = prices.iloc[-1]
 
-    st.write("")
     c1, c2, c3, c4 = st.columns(4)
     with c1, st.container(key="cardblue_pfamt"):
         tile(t("pf_t_stock"), money(stock_amount, cur, 0), t("pf_t_stock_sub").format(p=stock_share, a=money(amount, cur, 0)),
@@ -241,7 +240,6 @@ def render():
         tile(t("pf_t_vol"), pct(s["vol"]), t("pf_t_vol_sub"))
     with c4, st.container(key="cardlav_pfsharpe"):
         tile("Sharpe", num(s["sharpe"]), t("pf_t_sharpe_sub"))
-    st.write("")
 
     left, right = st.columns([2, 3])
     with left, st.container(key="card_pfmix"):

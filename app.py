@@ -16,10 +16,11 @@ import streamlit as st
 from core import auth, data, notify, quiz as quiz_core, theme
 from core.i18n import t
 from core.ui import PAGE_ORDER, esc, keep, md
-from views import home, lao, learn, login, portfolio, quiz, risk, settings, stock
+from core import brand
+from views import dca, goals, home, landing, lao, learn, login, portfolio, quiz, ranking, risk, settings, stock
 
 # ---------- 1) ตั้งค่าหน้าเว็บ (ต้องเป็นคำสั่ง Streamlit แรกสุด) ----------
-st.set_page_config(page_title="Stock Platform", page_icon="📈", layout="wide")
+st.set_page_config(page_title=brand.NAME, page_icon=brand.favicon(), layout="wide")
 
 # ---------- 2) เตรียมฐานข้อมูล + ค่าเริ่มต้น ----------
 auth.init_db()
@@ -27,7 +28,7 @@ st.session_state.setdefault("user", None)         # ยังไม่ได้�
 # ค่าที่ผู้ใช้เลือก เก็บแยกจากตัวเลือก (widget) — เพราะโหมดเมนูย่อจะไม่วาดตัวเลือกพวกนี้
 # และ Streamlit จะลบค่าของตัวเลือกที่ไม่ได้วาดทิ้ง
 st.session_state.setdefault("lang_pref", "ລາວ")    # ภาษาเริ่มต้น = ลาว
-st.session_state.setdefault("dark_pref", True)     # ธีมเริ่มต้น = มืด
+st.session_state.setdefault("dark_pref", False)    # ธีมเริ่มต้น = สว่าง (ผู้ใช้ใหม่/รีเฟรช) — ผู้ใช้ที่เคยตั้งไว้จะได้ธีมที่บันทึกไว้ตอนเข้าสู่ระบบ
 st.session_state.setdefault("side_mini", False)    # เมนูด้านซ้าย: False = เต็ม, True = ย่อเหลือไอคอน
 # เพิ่งเข้าสู่ระบบ → โหลดโปรไฟล์ + ค่าที่ผู้ใช้เคยตั้งไว้ (ภาษา ธีม รูปแบบเมนู การแจ้งเตือน) จากฐานข้อมูล
 _user = st.session_state.user
@@ -41,6 +42,8 @@ if _user and st.session_state.get("_profile_uid") != _user["id"]:
     if "mini" in _p:
         st.session_state.side_mini = bool(_p["mini"])
     st.session_state._profile_uid = _user["id"]
+    if "dark" not in _p:                       # ผู้ใช้ใหม่ยังไม่เคยบันทึก → บันทึกธีม/ภาษาที่เลือกอยู่ไว้เป็นของบัญชีนี้
+        settings.persist()
     for _k in ("_nt_moves", "_nt_quiz", "_nt_lao"):          # เริ่มนับการแจ้งเตือนใหม่ทุกครั้งที่เข้าสู่ระบบ
         st.session_state.pop(_k, None)
 st.session_state.lang = "lo" if st.session_state.lang_pref == "ລາວ" else "en"
@@ -57,6 +60,9 @@ RENDER = {
     "page_risk": (":material/shield:", risk.render),
     "page_quiz": (":material/checklist:", quiz.render),
     "page_portfolio": (":material/pie_chart:", portfolio.render),
+    "page_ranking": (":material/leaderboard:", ranking.render),
+    "page_dca": (":material/savings:", dca.render),
+    "page_goals": (":material/flag:", goals.render),
     "page_lao": (":material/database:", lao.render),
     "page_learn": (":material/school:", learn.render),
 }
@@ -79,7 +85,11 @@ def _flip_dark():
 # ---------- 4) แถบเมนูด้านข้าง ----------
 mini = st.session_state.side_mini
 # ---------- 4a) หน้า login: ไม่มีเมนูด้านข้าง มีแค่ปุ่มกลม 2 ปุ่มมุมขวาบน (ภาษา / ธีม) ----------
+#     ยังไม่ได้เลือก "เข้าสู่ระบบ/ลงทะเบียน" → แสดงหน้าแรกแบบเว็บโบรกเกอร์ (views/landing.py) ก่อน
 if st.session_state.user is None:
+    if st.session_state.get("auth_view") not in ("login", "register"):
+        landing.render()
+        st.stop()
     with st.container(key="login_tools", horizontal=True):
         st.button("EN" if st.session_state.lang == "lo" else "ລາວ", key="login_lang", on_click=_flip_lang,
                   help=t("language"))
@@ -90,7 +100,7 @@ if st.session_state.user is None:
 
 # ---------- 4b) เข้าสู่ระบบแล้ว: เมนูด้านข้าง ----------
 with st.sidebar:
-    md(f'<div class="brand"><div class="mark">SP</div><div class="brand-text"><div class="name">Stock Platform</div>'
+    md(f'<div class="brand">{brand.img("icon", None, "mark-img")}<div class="brand-text"><div class="name">{brand.SHORT} <span class="sub">{brand.SUB}</span></div>'
        f'<div class="tag">{t("brand_tag")}</div></div></div>')
     # ถ้ามีปุ่มในหน้าไหนสั่งให้สลับหน้า (ui.goto) → ตั้งค่าเมนูก่อนวาด
     if "_goto" in st.session_state:

@@ -138,9 +138,7 @@ def render():
             st.success(t("la_sync_ok").format(n=len(res["ok"])))
         if res["failed"]:
             st.warning(t("la_sync_fail").format(names=", ".join(res["failed"])))
-    st.write("")
     _listing()
-    st.write("")
     _form()
     _index()
     md(f'<p class="muted" style="margin-top:1.2rem">{t("la_note")}</p>')
