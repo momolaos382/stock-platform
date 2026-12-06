@@ -34,3 +34,19 @@ def img(kind="logo", tone=None, cls="", alt=NAME):
 
 def favicon():
     return os.path.join(DIR, "favicon.png")
+
+
+PHOTO_DIR = os.path.join(os.path.dirname(DIR), "photos")
+
+
+@lru_cache(maxsize=None)
+def photo(name):
+    """รูปสไลด์ (static/photos/<name>.jpg) → data URI ย่อขนาดแล้ว — ไม่พึ่งการเสิร์ฟไฟล์ static (ออนไลน์อาจปิดไว้)"""
+    import io
+
+    from PIL import Image
+    im = Image.open(os.path.join(PHOTO_DIR, f"{name}.jpg")).convert("RGB")
+    im.thumbnail((1500, 1500))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=72, optimize=True, progressive=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()

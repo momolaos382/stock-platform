@@ -753,7 +753,7 @@ def render():
     goals = list(zip(("plan", "retire", "edu", "young"), ("g1", "g2", "g3", "g4"), ("", "b", "", ""), tags_g))
     def slide(n, img, k, side, tag, clone=False):
         hide = ' aria-hidden="true"' if clone else ""
-        return (f'<div class="lp-slide {side}"{hide}><img src="/app/static/photos/{img}.jpg" alt="{"" if clone else esc(L(k + "_h"))}" loading="{"lazy" if n else "eager"}">'
+        return (f'<div class="lp-slide {side}"{hide}><img src="{brand.photo(img)}" alt="{"" if clone else esc(L(k + "_h"))}" loading="eager">'
                 f'<div class="cap"><span class="tag">{tag}</span><div class="num">0{n + 1} / 04</div>'
                 f'<div role="heading" aria-level="3" class="lp-h3">{L(k + "_h")}</div><p>{L(k + "_p")}</p></div></div>')
     dots = "".join(f'<button class="lp-dot" type="button" data-i="{i}" aria-label="{i + 1}/4"></button>' for i in range(4))
