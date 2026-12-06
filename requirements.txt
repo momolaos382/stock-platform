@@ -6,3 +6,4 @@ plotly>=5.24
 yfinance>=0.2.54
 pdfplumber
 pillow
+psycopg2-binary

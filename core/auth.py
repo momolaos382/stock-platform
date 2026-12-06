@@ -1,6 +1,6 @@
 # =====================================================
 # auth.py — ระบบสมาชิก (สมัคร / เข้าสู่ระบบ)
-# เก็บข้อมูลผู้ใช้ในฐานข้อมูล SQLite (ไฟล์ data/app.db)
+# เก็บข้อมูลผู้ใช้ในฐานข้อมูล: SQLite (data/app.db) บนเครื่อง หรือ PostgreSQL บนคลาวด์ (DATABASE_URL)
 # รหัสผ่านไม่ได้เก็บตรงๆ แต่เก็บเป็น "ค่าแฮช" (hash) เพื่อความปลอดภัย
 # =====================================================
 import hashlib
@@ -8,21 +8,92 @@ import os
 import sqlite3
 from datetime import datetime
 
-# ตำแหน่งไฟล์ฐานข้อมูล: โฟลเดอร์ data ข้างๆ โปรเจกต์
+# ---------- เลือกฐานข้อมูล ----------
+# • ไม่ตั้งค่าอะไร  → SQLite ไฟล์ data/app.db (ใช้บนเครื่องตัวเอง)
+# • ตั้ง DATABASE_URL (ใน .streamlit/secrets.toml หรือ Secrets ของ Streamlit Cloud) → PostgreSQL บนคลาวด์
+#   เหตุผล: Streamlit Cloud ล้างไฟล์ทั้งหมดทุกครั้งที่เว็บหลับ/รีสตาร์ท ข้อมูลผู้ใช้ใน data/app.db จึงหาย
+#   ฐานข้อมูลภายนอกเก็บข้อมูลไว้ถาวร ไม่ขึ้นกับเซิร์ฟเวอร์ของเว็บ
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "app.db")
 
 
+def _database_url() -> str:
+    url = os.environ.get("DATABASE_URL", "")
+    if not url:
+        try:
+            import streamlit as st
+            url = str(st.secrets.get("DATABASE_URL", ""))
+        except Exception:  # ไม่มีไฟล์ secrets → ใช้ SQLite
+            url = ""
+    return url.strip()
+
+
+def backend() -> str:
+    """'postgres' หรือ 'sqlite' (ใช้แสดงสถานะ/ตรวจสอบ)"""
+    return "postgres" if _database_url() else "sqlite"
+
+
+try:  # ชื่อ error "ข้อมูลซ้ำ" ของทั้งสองฐานข้อมูล
+    import psycopg2
+    IntegrityError = (sqlite3.IntegrityError, psycopg2.IntegrityError)
+except ImportError:
+    IntegrityError = (sqlite3.IntegrityError,)
+
+
+class _PgConn:
+    """ห่อ PostgreSQL ให้ใช้งานเหมือน sqlite3: ใช้ ? เป็นตัวแทนค่า, with → commit/rollback แล้วปิดการเชื่อมต่อ"""
+
+    def __init__(self, raw):
+        self.raw = raw
+        self.cur = raw.cursor()
+
+    def execute(self, sql, params=()):
+        import psycopg2
+        sql = sql.replace("?", "%s")
+        if sql.lstrip().upper().startswith("INSERT OR IGNORE"):
+            sql = sql.replace("INSERT OR IGNORE", "INSERT", 1) + " ON CONFLICT DO NOTHING"
+        params = tuple(psycopg2.Binary(p) if isinstance(p, (bytes, bytearray)) else p for p in params)
+        self.cur.execute(sql, params)
+        return self.cur
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        try:
+            self.raw.rollback() if exc_type else self.raw.commit()
+        finally:
+            self.raw.close()
+        return False
+
+
 def get_conn():
-    """เปิดการเชื่อมต่อฐานข้อมูล (ถ้ายังไม่มีโฟลเดอร์ data จะสร้างให้)"""
+    """เปิดการเชื่อมต่อฐานข้อมูล (SQLite ในเครื่อง หรือ PostgreSQL ถ้าตั้ง DATABASE_URL)"""
+    url = _database_url()
+    if url:
+        import psycopg2
+        return _PgConn(psycopg2.connect(url, connect_timeout=10))
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     return sqlite3.connect(DB_PATH)
 
 
+def _ddl(sql: str) -> str:
+    """แปลงคำสั่งสร้างตารางของ SQLite ให้ PostgreSQL ใช้ได้"""
+    if backend() == "postgres":
+        return sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY").replace("BLOB", "BYTEA")
+    return sql
+
+
+_db_ready = False
+
+
 def init_db():
-    """สร้างตารางในฐานข้อมูล ถ้ายังไม่มี (เรียกครั้งเดียวตอนเปิดแอป)"""
+    """สร้างตารางในฐานข้อมูล ถ้ายังไม่มี (เรียกทุกรอบที่หน้าเว็บโหลด แต่ทำงานจริงครั้งเดียวต่อการรันเซิร์ฟเวอร์)"""
+    global _db_ready
+    if _db_ready:
+        return
     with get_conn() as conn:
         # ตาราง users: เก็บผู้ใช้
-        conn.execute("""
+        conn.execute(_ddl("""
             CREATE TABLE IF NOT EXISTS users (
                 id            INTEGER PRIMARY KEY AUTOINCREMENT,
                 username      TEXT UNIQUE NOT NULL,
@@ -30,9 +101,9 @@ def init_db():
                 salt          TEXT NOT NULL,
                 created_at    TEXT NOT NULL
             )
-        """)
-        # ตาราง portfolios: เก็บพอร์ตที่ผู้ใช้บันทึก (จะใช้ในขั้นต่อไป)
-        conn.execute("""
+        """))
+        # ตาราง portfolios: เก็บพอร์ตที่ผู้ใช้บันทึก
+        conn.execute(_ddl("""
             CREATE TABLE IF NOT EXISTS portfolios (
                 id         INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id    INTEGER NOT NULL,
@@ -41,9 +112,9 @@ def init_db():
                 created_at TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id)
             )
-        """)
+        """))
         # ตาราง risk_profiles: ผลแบบประเมินระดับความเสี่ยงของผู้ใช้ (ดู core/quiz.py)
-        conn.execute("""
+        conn.execute(_ddl("""
             CREATE TABLE IF NOT EXISTS risk_profiles (
                 id           INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id      INTEGER NOT NULL,
@@ -53,7 +124,18 @@ def init_db():
                 created_at   TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users(id)
             )
-        """)
+        """))
+        # ตาราง user_settings: ชื่อที่แสดง รูปโปรไฟล์ และค่าที่เลือกไว้
+        conn.execute(_ddl("""
+            CREATE TABLE IF NOT EXISTS user_settings (
+                user_id      INTEGER PRIMARY KEY,
+                display_name TEXT,
+                avatar       BLOB,
+                prefs_json   TEXT,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        """))
+    _db_ready = True
 
 
 def _hash_password(password: str, salt: str) -> str:
@@ -72,7 +154,7 @@ def register(username: str, password: str) -> bool:
                 (username.strip(), _hash_password(password, salt), salt, datetime.now().isoformat()),
             )
         return True
-    except sqlite3.IntegrityError:  # ชื่อผู้ใช้ซ้ำ (UNIQUE)
+    except IntegrityError:  # ชื่อผู้ใช้ซ้ำ (UNIQUE)
         return False
 
 
@@ -106,15 +188,8 @@ DEFAULT_PREFS = {
 
 
 def _ensure_settings_table(conn):
-    conn.execute("""
-        CREATE TABLE IF NOT EXISTS user_settings (
-            user_id      INTEGER PRIMARY KEY,
-            display_name TEXT,
-            avatar       BLOB,
-            prefs_json   TEXT,
-            FOREIGN KEY (user_id) REFERENCES users(id)
-        )
-    """)
+    """(ตาราง user_settings สร้างใน init_db แล้ว — เก็บฟังก์ชันไว้เพื่อความเข้ากันได้)"""
+    init_db()
 
 
 def get_profile(user_id: int) -> dict:
