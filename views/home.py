@@ -4,9 +4,10 @@
 #   แถวกลาง: ตัวกรองตลาด + ช่องค้นหา
 #   แถวล่าง: การ์ดหุ้นเด่น 3 ตัว + ตารางหุ้นยอดนิยมของตลาดที่เลือก + การ์ดชวนเรียนรู้
 # =====================================================
+import pandas as pd
 import streamlit as st
 
-from core import data, econ, heatmap, lao, notify, sentiment, theme, tx, watch
+from core import brand, data, econ, heatmap, lao, notify, sentiment, theme, tx, watch
 from core import quiz as quiz_core
 from core.i18n import t
 from core.ui import change_html, esc, goto, keep, md, money, num, pct, sparkline, tile
@@ -180,6 +181,7 @@ TEXT = {
                   "en": "Fed dates from federalreserve.gov · jobs-report dates are estimates (first Friday of the month) — for official dates and CPI release days see"},
     "foot_credits": {"lo": "ແຫຼ່ງຂໍ້ມູນ: ລາຄາ/ຂ່າວຈາກ Yahoo Finance · ຮຸ້ນລາວຈາກ LSX · ວັນປະຊຸມ Fed ຈາກ federalreserve.gov · ດອກເບ້ຍຈາກ NY Fed · ຕະຫຼາດແຮງງານ/ເງິນເຟີ້ຈາກ BLS. ວັນລາຍງານການຈ້າງງານເປັນວັນໂດຍປະມານ (ວັນສຸກທຳອິດຂອງເດືອນ) — ວັນທາງການເບິ່ງທີ່",
                      "en": "Data: prices and news from Yahoo Finance · Lao stocks from LSX · Fed dates from federalreserve.gov · rates from the NY Fed · labour and inflation data from BLS. Jobs-report dates are estimates (first Friday of the month) — official dates at"},
+    "foot_sent": {"lo": "ຄວາມຮູ້ສຶກຕະຫຼາດ:", "en": "Market sentiment:"},
     "econ_na": {"lo": "ຍັງດຶງປະຕິທິນບໍ່ໄດ້", "en": "Could not load the calendar"},
     "news_t": {"lo": "ຂ່າວຕະຫຼາດຕ່າງປະເທດ", "en": "Global market news"},
     "news_na": {"lo": "ຍັງດຶງຂ່າວບໍ່ໄດ້", "en": "Could not load news"},
@@ -205,7 +207,8 @@ TEXT = {
     "from_hi": {"lo": "ຕ່ຳກວ່າຈຸດສູງສຸດ {p}", "en": "{p} below the high"},
     "from_lo": {"lo": "ສູງກວ່າຈຸດຕ່ຳສຸດ {p}", "en": "{p} above the low"},
     "stocks_in": {"lo": "ຮຸ້ນໃນຕະຫຼາດນີ້", "en": "Stocks in this market"},
-    "th_note": {"lo": "SET50 ສະແດງຜ່ານກອງທຶນ TDEX ທີ່ລົງທຶນຕາມດັດຊະນີ SET50 (ຂໍ້ມູນຟຣີ)", "en": "SET50 is shown through the TDEX fund that tracks the SET50 index (free data)"},
+    "th_note": {"lo": "ດັດຊະນີ SET (ຈຸດ) · ແຫຼ່ງຂໍ້ມູນຟຣີມີຂໍ້ມູນລາຍວັນສະເພາະປະມານ 1 ເດືອນຫຼ້າສຸດ",
+                "en": "SET index (points) · the free source only has about the last month of daily data"},
     "no_series": {"lo": "ຍັງໂຫຼດຂໍ້ມູນດັດຊະນີນີ້ບໍ່ໄດ້", "en": "Could not load this index"},
 }
 T = tx.make(TEXT)
@@ -219,7 +222,7 @@ def _index_strip(c, quotes, lao_syms):
     with k2:
         _index_card("card_idx_us", "US", "S&amp;P 500", t("pf_market_US"), quotes.get(INDEX_US))
     with k3:
-        _index_card("card_idx_th", "TH", "SET50", t("pf_market_TH"), quotes.get(INDEX_TH))
+        _index_card("card_idx_th", "TH", "SET", t("pf_market_TH"), data.set_quote())
 
 
 def _hot_row(sym, q, c):
@@ -504,12 +507,38 @@ def _arc(a0, a1, r=88, cx=110, cy=112):
 
 
 def _gauge_svg(score):
-    segs = "".join(f'<path d="{_arc(lo + .8, hi - .8)}" stroke="{col}" />' for _, lo, hi, col in FG_COLORS)
-    ticks = "".join(f'<text x="{x}" y="{y}">{v}</text>' for v, x, y in ((0, 14, 128), (50, 110, 14), (100, 206, 128)))
-    return (f'<svg class="fg-svg" viewBox="0 0 220 132" aria-hidden="true"><g class="fg-arc">{segs}</g>'
-            f'<g class="fg-tk">{ticks}</g>'
-            f'<g class="fg-needle" style="--a:{(score - 50) * 1.8:.1f}deg"><path d="M106,112 L110,34 L114,112 Z"/></g>'
-            f'<circle cx="110" cy="112" r="9" class="fg-hub"/><circle cx="110" cy="112" r="3.5" class="fg-dot"/></svg>')
+    """มาตรวัดสไตล์ Apple: ราวโค้งไล่สีบางๆ + ส่วนที่เติมตามค่า + ปุ่มกลมสีขาวเกาะบนราว + เข็มเส้นบางจากแกนกลาง
+    เข็ม/ปุ่มสวิงแบบสปริงจาก "มุมเดิม" ไปมุมใหม่ (จำมุมเดิมไว้ใน session) · สลับชื่อ animation (sw0/sw1)
+    ทุกครั้งที่วาด เพื่อให้เบราว์เซอร์เล่นใหม่เมื่อกดเปลี่ยนตลาด"""
+    import math
+    stops = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in
+                    ((0, "#E5484D"), (.27, "#F5873B"), (.5, "#E8C547"), (.73, "#8FD07C"), (1, "#2EA66A")))
+    d = "M22,112 A88,88 0 0 1 198,112"
+    ticks = ""
+    for v in range(0, 101, 5):
+        a_ = math.radians(180 - v * 1.8)
+        major = v % 25 == 0
+        r0, r1 = (70, 77) if major else (73, 77)
+        ticks += (f'<line class="{"m" if major else ""}" x1="{110 + r0 * math.cos(a_):.1f}" y1="{112 - r0 * math.sin(a_):.1f}" '
+                  f'x2="{110 + r1 * math.cos(a_):.1f}" y2="{112 - r1 * math.sin(a_):.1f}"/>')
+    labels = "".join(f'<text x="{x}" y="{y}">{v}</text>' for v, x, y in ((0, 22, 129), (100, 198, 129)))
+    ang = (score - 50) * 1.8
+    frm = st.session_state.get("fg_ang", -90.0)
+    sign = (ang > frm) - (ang < frm)
+    flip = st.session_state["fg_flip"] = 1 - st.session_state.get("fg_flip", 0)
+    st.session_state["fg_ang"] = ang
+    pf, pt = (frm / 1.8 + 50), score
+    sty = f'--pf:{max(pf, 0.01):.1f};--pt:{max(pt, 0.01):.1f}'
+    return (f'<svg class="fg-svg" viewBox="0 0 220 132" aria-hidden="true">'
+            f'<defs><linearGradient id="fgG" gradientUnits="userSpaceOnUse" x1="22" y1="0" x2="198" y2="0">{stops}</linearGradient></defs>'
+            f'<path class="fg-arc fg-trk" d="{d}" stroke="url(#fgG)"/>'
+            f'<path class="fg-arc fg-glow fg-fill sw{flip}" d="{d}" pathLength="100" stroke="url(#fgG)" style="{sty}"/>'
+            f'<path class="fg-arc fg-fill sw{flip}" d="{d}" pathLength="100" stroke="url(#fgG)" style="{sty}"/>'
+            f'<g class="fg-tk">{ticks}{labels}</g>'
+            f'<g class="fg-needle sw{flip}" style="--a:{ang:.1f}deg;--f:{frm:.1f}deg;--s:{sign}">'
+            f'<line class="fg-nd" x1="110" y1="119" x2="110" y2="50"/>'
+            f'<circle class="fg-knob" cx="110" cy="24" r="9.5"/><circle class="fg-kdot" cx="110" cy="24" r="4.6"/></g>'
+            f'<circle cx="110" cy="112" r="8" class="fg-hub"/><circle cx="110" cy="112" r="2.8" class="fg-dot"/></svg>')
 
 
 def _fear_greed():
@@ -539,15 +568,18 @@ def _fear_greed():
             f'<div><span>{T("fg_" + k)}</span><b><i style="background:{_fg_color(v)}"></i>{v:.0f}</b>'
             f'<em>{T("fg_" + sentiment.band(v))}</em></div>'
             for k, v in res["prev"].items() if k != "1y" and v is not None)
-        md(f'<div class="fg"><div class="fg-g">{_gauge_svg(sc)}'
-           f'<div class="fg-val"><b>{sc:.0f}</b><span style="color:{_fg_color(sc)}">{T("fg_" + sentiment.band(sc))}</span></div></div>'
+        from_sc = st.session_state.get("fg_ang", -90.0) / 1.8 + 50
+        gauge = _gauge_svg(sc)
+        md(f'<div class="fg" style="--c:{_fg_color(sc)}"><div class="fg-g">{gauge}'
+           f'<div class="fg-val"><b class="cnt sw{st.session_state["fg_flip"]}" style="--from:{from_sc:.0f};--to:{sc:.0f}">{sc:.0f}</b><span style="color:{_fg_color(sc)}">{T("fg_" + sentiment.band(sc))}</span></div></div>'
            f'<div class="fg-ends"><span>{T("fg_xfear")}</span><span>{T("fg_xgreed")}</span></div>'
-           f'<div class="fg-prev">{prev}</div><div class="fg-src">{src}</div></div>')
+           f'<div class="fg-prev">{prev}</div></div>')
+        st.session_state["fg_src_txt"] = src          # เครดิต/ที่มา → แสดงท้ายหน้าหลัก
 
 
 # ---------- กดการ์ดดัชนี → หน้าดูกราฟของตลาดนั้นแบบเต็มหน้า ----------
-MKT = {"LA": ("LSX Composite", "pf_market_LA"), "US": ("S&amp;P 500", "pf_market_US"), "TH": ("SET50", "pf_market_TH")}
-RANGES = {"1M": 21, "3M": 63, "6M": 126, "1Y": 252, "3Y": 756, "5Y": 1260, "MAX": None}
+MKT = {"LA": ("LSX Composite", "pf_market_LA"), "US": ("S&amp;P 500", "pf_market_US"), "TH": ("SET", "pf_market_TH")}
+RANGES = {"1M": 31, "3M": 92, "6M": 183, "1Y": 365, "3Y": 1096, "5Y": 1826, "MAX": None}   # จำนวนวัน
 
 
 def _open_mkt(code):
@@ -556,6 +588,11 @@ def _open_mkt(code):
 
 def _close_mkt():
     st.session_state.home_mkt_view = None
+
+
+def _view_series(code):
+    """ซีรีส์สำหรับหน้าดูกราฟตลาด: ไทย = ดัชนี SET (จุด) · อื่นๆ = เหมือน _index_series"""
+    return data.set_index() if code == "TH" else _index_series(code)
 
 
 @st.cache_data(ttl=6 * 3600, show_spinner=False)
@@ -580,7 +617,7 @@ def _market_view(code):
     st.button(f":material/arrow_back: {T('back')}", key="mkt_back", on_click=_close_mkt)
     try:
         with st.spinner(t("loading")):
-            full = _index_series(code)
+            full = _view_series(code)
     except Exception:
         full = None
     if full is None or len(full) < 5:
@@ -593,10 +630,11 @@ def _market_view(code):
        f'<div class="mkt-px"><div class="v">{num(last)}</div><div>{_pill(day)} <span class="muted">{t("today")}</span></div>'
        f'<div class="muted">{T("asof", d=full.index[-1].strftime("%d/%m/%Y"))}</div></div></div>')
 
-    keep(f"mkt_rng_{code}", "1Y")
-    rng = st.segmented_control("range", list(RANGES), key=f"mkt_rng_{code}", label_visibility="collapsed") or "1Y"
+    ranges = ["1M"] if code == "TH" else list(RANGES)       # SET: ข้อมูลรายวันฟรีมีแค่ ~1 เดือน
+    keep(f"mkt_rng_{code}", ranges[-1] if code == "TH" else "1Y")
+    rng = st.segmented_control("range", ranges, key=f"mkt_rng_{code}", label_visibility="collapsed") or ranges[0]
     n = RANGES[rng]
-    s = full if n is None else full.tail(n + 1)
+    s = full if n is None else full[full.index >= full.index[-1] - pd.Timedelta(days=n)]
     ret = float(s.iloc[-1] / s.iloc[0] - 1)
     col = c["good"] if ret >= 0 else c["bad"]
     with st.container(key="card_mktchart"):
@@ -615,18 +653,19 @@ def _market_view(code):
     if code == "TH":
         md(f'<p class="muted" style="margin:.3rem 0 0">{T("th_note")}</p>')
 
-    y1 = full.tail(253)
+    y1 = full[full.index >= full.index[-1] - pd.Timedelta(days=365)]
     hi, lo = float(y1.max()), float(y1.min())
     mdd = float((s / s.cummax() - 1).min())
-    k1, k2, k3, k4 = st.columns(4)
+    k1, k2, k3, k4 = st.columns(4) if code != "TH" else (*st.columns(2), None, None)
     with k1, st.container(key="card_mk_ret"):
         tone = "tone-good" if ret >= 0 else "tone-bad"
         tile(T("r_ret"), f'<span class="{tone}">{pct(ret, signed=True)}</span>', rng)
-    with k2, st.container(key="card_mk_hi"):
-        tile(T("hi52"), num(hi), T("from_hi", p=pct(1 - last / hi)))
-    with k3, st.container(key="card_mk_lo"):
-        tile(T("lo52"), num(lo), T("from_lo", p=pct(last / lo - 1)))
-    with k4, st.container(key="card_mk_mdd"):
+    if code != "TH":                      # SET: มีข้อมูลแค่ ~1 เดือน → ไม่แสดงสูง/ต่ำสุด 52 สัปดาห์ (จะเป็นค่าเท็จ)
+        with k2, st.container(key="card_mk_hi"):
+            tile(T("hi52"), num(hi), T("from_hi", p=pct(1 - last / hi)))
+        with k3, st.container(key="card_mk_lo"):
+            tile(T("lo52"), num(lo), T("from_lo", p=pct(last / lo - 1)))
+    with (k4 if code != "TH" else k2), st.container(key="card_mk_mdd"):
         tile(T("mdd"), f'<span class="tone-bad">{pct(mdd)}</span>', rng)
 
     syms = _symbols(code)
@@ -728,7 +767,8 @@ def render():
 
     md(f'<p class="muted" style="margin-top:1.2rem">⚠️ {t("disclaimer")}</p>'
        f'<p class="muted fg-src">{T("foot_credits")} <a href="{econ.FED_URL}" target="_blank" rel="noopener">Fed</a> · '
-       f'<a href="{econ.BLS_URL}" target="_blank" rel="noopener">BLS</a></p>')
+       f'<a href="{econ.BLS_URL}" target="_blank" rel="noopener">BLS</a>'
+       f'{"<br>" + T("foot_sent") + " " + st.session_state["fg_src_txt"] if st.session_state.get("fg_src_txt") else ""}</p>')
 
 
 def _pick_popular():

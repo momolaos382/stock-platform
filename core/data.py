@@ -318,6 +318,36 @@ def load_lao_news(symbol: str, lang: str) -> dict:
     return {"company": lao_profile.disclosures(code, lang), "market": lao_profile.market_news(lang)}
 
 
+@st.cache_data(ttl=900, show_spinner=False)
+def set_index():
+    """ดัชนี SET (^SET.BK) เป็นจุด — Yahoo ให้ข้อมูลรายวันได้แค่ ~1 เดือนล่าสุด (รายวันย้อนหลังมีแต่วันล่าสุด
+    ส่วนรายเดือนขาดช่วง พ.ค. 2023 → ปัจจุบัน) จึงประกอบจากรายชั่วโมง 1 เดือน (ค่าสุดท้ายของแต่ละวัน)
+    วันล่าสุดใช้ราคาปิดทางการ · คืน Series (ดัชนีเป็นวันที่ ไม่มี timezone) หรือ None"""
+    try:
+        tk = yf.Ticker("^SET.BK")
+        hourly = tk.history(period="1mo", interval="1h")["Close"].dropna()
+        last = tk.history(period="5d", interval="1d")["Close"].dropna()
+    except Exception:
+        return None
+    if len(hourly) < 5:
+        return None
+    norm = lambda x: x.set_axis(x.index.tz_localize(None).normalize() if x.index.tz is not None else x.index.normalize())
+    daily = norm(hourly).groupby(level=0).last()
+    if len(last):
+        lastn = norm(last)
+        daily.loc[lastn.index[-1]] = float(lastn.iloc[-1])      # วันล่าสุด = ราคาปิดทางการ
+    return daily.sort_index()
+
+
+def set_quote():
+    """ราคาล่าสุด / % เปลี่ยนแปลงจากวันก่อน / เส้นกราฟจิ๋ว ของดัชนี SET (รูปแบบเดียวกับ load_quotes)"""
+    s = set_index()
+    if s is None or len(s) < 3:
+        return None
+    recent = s.tail(22)
+    return {"price": float(s.iloc[-1]), "chg": float(s.iloc[-1] / s.iloc[-2] - 1), "spark": [float(x) for x in recent]}
+
+
 def benchmark_of(symbol: str) -> tuple:
     """ตลาดที่ใช้เทียบ   คืนค่า (ชื่อย่อ Yahoo, ชื่อที่แสดง)
     หุ้นไทย → กองทุน TDEX ที่ลงทุนตามดัชนี SET50 (Yahoo ไม่มีข้อมูลย้อนหลังของดัชนี SET โดยตรง)

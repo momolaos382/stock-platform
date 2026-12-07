@@ -663,21 +663,58 @@ header[data-testid="stHeader"] { background: transparent; height: 2.2rem; }
 .tool .ev-go { margin-left: auto; }
 [class*="st-key-card_watch"] .tbl td { padding-top: .45rem; padding-bottom: .45rem; }
 /* เข็มวัดความรู้สึกตลาด */
-.fg-g { position: relative; max-width: 300px; margin: .2rem auto 0; }
+.fg-g { position: relative; max-width: 300px; margin: .2rem auto 0; isolation: isolate; }
+/* รัศมีเรืองแสงด้านหลัง ตามสีของระดับปัจจุบัน */
+.fg-g::before { content: ""; position: absolute; left: 50%; top: 4%; width: 78%; aspect-ratio: 1; transform: translateX(-50%); z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 26%, transparent), transparent 72%); filter: blur(6px); }
 .fg-svg { width: 100%; display: block; overflow: visible; }
-.fg-arc path { fill: none; stroke-width: 15; stroke-linecap: round; }
-.fg-tk text { font-size: 8px; fill: var(--muted); text-anchor: middle; font-weight: 600; }
-.fg-needle { transform-origin: 110px 112px; transform: rotate(var(--a)); animation: fg-swing 1.3s cubic-bezier(.2,.9,.25,1.15) both; }
-.fg-needle path { fill: var(--ink); }
-.fg-hub { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; } .fg-dot { fill: var(--ink); }
-@keyframes fg-swing { from { transform: rotate(-90deg); } }
-@media (prefers-reduced-motion: reduce) { .fg-needle { animation: none; } }
+.fg-arc { fill: none; stroke-linecap: round; stroke-width: 11; }
+.fg-trk { opacity: .2; }
+.fg-fill { stroke-dasharray: var(--pt) 100; }
+.fg-fill.sw0 { animation: fg-pr0 1.5s cubic-bezier(.2,.8,.2,1) both; } .fg-fill.sw1 { animation: fg-pr1 1.5s cubic-bezier(.2,.8,.2,1) both; }
+.fg-glow { filter: blur(5px); opacity: .45; }
+@keyframes fg-pr0 { from { stroke-dasharray: var(--pf) 100; } }
+@keyframes fg-pr1 { from { stroke-dasharray: var(--pf) 100; } }
+.fg-tk line { stroke: var(--muted); stroke-width: .9; stroke-linecap: round; opacity: .38; } .fg-tk line.m { opacity: .75; stroke-width: 1.3; }
+.fg-tk text { font-size: 7.5px; fill: var(--muted); text-anchor: middle; font-weight: 600; }
+/* เข็มสปริง: จากมุมเดิม (--f) → เลยเป้า → เด้งกลับ → นิ่งที่มุมใหม่ (--a) · --s = ทิศทาง (+1/-1/0) */
+.fg-needle { transform-origin: 110px 112px; transform: rotate(var(--a)); will-change: transform; }
+.fg-needle.sw0 { animation: fg-sw0 1.9s both; } .fg-needle.sw1 { animation: fg-sw1 1.9s both; }
+.fg-nd { stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,.22)); }
+.fg-knob { fill: #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.30)) drop-shadow(0 0 1px rgba(0,0,0,.25)); }
+.fg-kdot { fill: var(--c); }
+.fg-hub { fill: var(--card); stroke: var(--ink); stroke-width: 2; filter: drop-shadow(0 1px 3px rgba(0,0,0,.22)); } .fg-dot { fill: var(--ink); }
+@keyframes fg-sw0 {
+  0%   { transform: rotate(var(--f)); animation-timing-function: cubic-bezier(.25,.7,.35,1); }
+  34%  { transform: rotate(calc(var(--a) + (var(--a) - var(--f)) * .24 + var(--s) * 5deg)); animation-timing-function: ease-in-out; }
+  54%  { transform: rotate(calc(var(--a) - (var(--a) - var(--f)) * .12 - var(--s) * 3deg)); animation-timing-function: ease-in-out; }
+  72%  { transform: rotate(calc(var(--a) + (var(--a) - var(--f)) * .055 + var(--s) * 1.4deg)); animation-timing-function: ease-in-out; }
+  88%  { transform: rotate(calc(var(--a) - (var(--a) - var(--f)) * .02 - var(--s) * .5deg)); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(var(--a)); }
+}
+@keyframes fg-sw1 {
+  0%   { transform: rotate(var(--f)); animation-timing-function: cubic-bezier(.25,.7,.35,1); }
+  34%  { transform: rotate(calc(var(--a) + (var(--a) - var(--f)) * .24 + var(--s) * 5deg)); animation-timing-function: ease-in-out; }
+  54%  { transform: rotate(calc(var(--a) - (var(--a) - var(--f)) * .12 - var(--s) * 3deg)); animation-timing-function: ease-in-out; }
+  72%  { transform: rotate(calc(var(--a) + (var(--a) - var(--f)) * .055 + var(--s) * 1.4deg)); animation-timing-function: ease-in-out; }
+  88%  { transform: rotate(calc(var(--a) - (var(--a) - var(--f)) * .02 - var(--s) * .5deg)); animation-timing-function: ease-in-out; }
+  100% { transform: rotate(var(--a)); }
+}
+/* ตัวเลขใหญ่ใต้เข็ม: นับขึ้น/ลงตามเข็ม (ถ้าเบราว์เซอร์ไม่รองรับ @property ก็แสดงเลขใหม่เลย) */
+@property --fgn { syntax: "<integer>"; initial-value: 0; inherits: false; }
+.fg-val b.cnt { --fgn: var(--to); counter-reset: fgn var(--fgn); font-size: 0; line-height: 0; }
+.fg-val b.cnt::after { content: counter(fgn); font-size: 2.7rem; line-height: 1.05; }
+.fg-val b.cnt.sw0 { animation: fg-cnt0 1.1s cubic-bezier(.25,.7,.35,1) both; } .fg-val b.cnt.sw1 { animation: fg-cnt1 1.1s cubic-bezier(.25,.7,.35,1) both; }
+@keyframes fg-cnt0 { from { --fgn: var(--from); } }
+@keyframes fg-cnt1 { from { --fgn: var(--from); } }
+@media (prefers-reduced-motion: reduce) { .fg-needle, .fg-fill, .fg-val b.cnt { animation: none !important; } }
 .fg-val { text-align: center; margin-top: .2rem; }
-.fg-val b { display: block; font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.fg-val span { font-size: .9rem; font-weight: 800; }
+.fg-val b { display: block; font-size: 2.7rem; font-weight: 700; letter-spacing: -.035em; color: var(--ink); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.fg-val span { display: inline-block; margin-top: .25rem; padding: .12rem .75rem; border-radius: 999px; font-size: .82rem; font-weight: 800;
+  background: color-mix(in srgb, var(--c) 15%, transparent); }
 .fg-ends { display: flex; justify-content: space-between; max-width: 300px; margin: -.2rem auto .8rem; font-size: .7rem; font-weight: 600; color: var(--muted); }
 .fg-prev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.fg-prev > div { background: var(--surface2); border-radius: 14px; padding: .5rem .6rem; text-align: center; }
+.fg-prev > div { background: var(--surface2); border-radius: 18px; padding: .6rem .6rem .55rem; text-align: center; }
 .fg-prev span { display: block; font-size: .7rem; color: var(--muted); font-weight: 600; }
 .fg-prev b { display: inline-flex; align-items: center; gap: .35rem; font-size: 1.05rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
 .fg-prev b i { width: 8px; height: 8px; border-radius: 50%; }
@@ -696,6 +733,7 @@ header[data-testid="stHeader"] { background: transparent; height: 2.2rem; }
 .chg-pill.up { color: var(--good); background: color-mix(in srgb, var(--good) 12%, transparent); }
 .chg-pill.dn { color: var(--bad); background: color-mix(in srgb, var(--bad) 11%, transparent); }
 .idx-val { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); margin: .7rem 0 .2rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.idx-val em { font-style: normal; font-size: .78rem; font-weight: 700; color: var(--muted); margin-left: .4rem; padding: .08rem .5rem; border-radius: 999px; background: var(--surface2); letter-spacing: 0; vertical-align: .25em; white-space: nowrap; }
 .idx-val span { font-size: .74rem; font-weight: 600; color: var(--muted); margin-left: .5rem; letter-spacing: 0; }
 .idx-spark { margin: 0 -.2rem -.3rem; }
 [class*="st-key-card_idx"] { overflow: hidden; }
@@ -721,6 +759,7 @@ header[data-testid="stHeader"] { background: transparent; height: 2.2rem; }
 .mkt-flag { width: 60px; height: 60px; border-radius: 50%; box-shadow: 0 0 0 3px var(--card), 0 0 0 4px var(--border); flex: none; }
 .mkt-name { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 800; letter-spacing: -.02em; color: var(--ink); line-height: 1.2; }
 .mkt-px { margin-left: auto; text-align: right; }
+.mkt-px .v em { font-style: normal; font-size: .85rem; font-weight: 700; color: var(--muted); margin-left: .45rem; letter-spacing: 0; vertical-align: .3em; }
 .mkt-px .v { font-size: 2.2rem; font-weight: 800; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
 @media (max-width: 640px) { .mkt-px { margin-left: 0; text-align: left; width: 100%; } }
 [class*="st-key-card_level"] .levels > i.on { background: var(--accent); }
