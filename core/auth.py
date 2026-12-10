@@ -180,6 +180,7 @@ import io      # noqa: E402
 import json    # noqa: E402
 
 DEFAULT_PREFS = {
+    "ai_fab": True,            # ปุ่มผู้ช่วย AI ลอยมุมขวาล่าง
     "notify_moves": True,      # แจ้งเตือนเมื่อหุ้นในหน้าหลักขึ้น/ลงแรงในวันนี้
     "move_threshold": 3,       # เกณฑ์ "แรง" (% ต่อวัน)
     "notify_lao": True,        # แจ้งเมื่ออัปเดตข้อมูลหุ้นลาวจาก LSX เสร็จ

@@ -17,7 +17,7 @@ from core import auth, data, notify, quiz as quiz_core, theme
 from core.i18n import t
 from core.ui import PAGE_ORDER, esc, keep, md
 from core import brand
-from views import dca, goals, home, landing, lao, learn, login, portfolio, quiz, ranking, risk, settings, stock
+from views import ai, dca, goals, home, landing, lao, learn, login, portfolio, quiz, ranking, risk, settings, stock
 
 # ---------- 1) ตั้งค่าหน้าเว็บ (ต้องเป็นคำสั่ง Streamlit แรกสุด) ----------
 st.set_page_config(page_title=brand.NAME, page_icon=brand.favicon(), layout="wide")
@@ -100,12 +100,14 @@ if st.session_state.user is None:
 
 # ---------- 4b) เข้าสู่ระบบแล้ว: เมนูด้านข้าง ----------
 with st.sidebar:
-    md(f'<div class="brand">{brand.img("icon", None, "mark-img")}<div class="brand-text"><div class="name">{brand.SHORT} <span class="sub">{brand.SUB}</span></div>'
-       f'<div class="tag">{t("brand_tag")}</div></div></div>')
+    md(f'<div class="brand">{brand.img("icon", None, "mark-img")}<div class="brand-text"><div class="name">{brand.SHORT}</div>'
+       f'<div class="tag">{brand.SUB}</div></div></div>')
     # ถ้ามีปุ่มในหน้าไหนสั่งให้สลับหน้า (ui.goto) → ตั้งค่าเมนูก่อนวาด
     if "_goto" in st.session_state:
         st.session_state["nav"] = st.session_state.pop("_goto")
     keep("nav", 0)   # จำหน้าที่เปิดอยู่ไว้ แม้สลับภาษา
+    if st.session_state.nav >= len(PAGE_ORDER):   # หน้าที่ถูกเอาออกจากเมนูแล้ว → กลับหน้าแรก
+        st.session_state.nav = 0
     choice = st.radio(
         t("menu"), range(len(PAGE_ORDER)), key="nav",
         format_func=lambda i: f"{RENDER[PAGE_ORDER[i]][0]} {t(PAGE_ORDER[i])}",
@@ -134,6 +136,10 @@ if st.session_state.get("settings_open"):
 # ---------- 5) อัปเดตราคาหุ้นลาวจากเว็บ LSX เบื้องหลัง (ทุก 6 ชั่วโมง) แล้วแสดงหน้าที่เลือก ----------
 data.refresh_lao()
 RENDER[PAGE_ORDER[choice]][1]()
+
+# ผู้ช่วย AI "Meridian AI" ปุ่มลอยมุมขวาล่าง (ทุกหน้า · ปิดได้ในตั้งค่า > การแสดงผล)
+if st.session_state.profile["prefs"].get("ai_fab", True):
+    ai.render_fab()
 
 # ---------- 6) การแจ้งเตือนในเว็บ (เปิด-ปิดได้ในตั้งค่า) ----------
 notify.lao_updated(data.lao_sync_at())

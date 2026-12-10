@@ -426,6 +426,8 @@ TEXT = {
     "set_menu_full":     {"lo": "ເຕັມ (ມີຊື່ໜ້າ)", "en": "Full (with labels)"},
     "set_menu_mini":     {"lo": "ຫຍໍ້ (ໄອຄອນ)", "en": "Compact (icons)"},
     "set_appearance_note": {"lo": "ການຕັ້ງຄ່າຖືກບັນທຶກໄວ້ກັບບັນຊີຂອງທ່ານ ແລະ ຈະໃຊ້ອີກເມື່ອເຂົ້າສູ່ລະບົບຄັ້ງໜ້າ", "en": "Settings are saved to your account and restored next time you sign in"},
+    "set_ai_fab":        {"lo": "ຜູ້ຊ່ວຍ AI (Meridian AI)", "en": "AI assistant (Meridian AI)"},
+    "set_ai_fab_d":      {"lo": "ສະແດງປຸ່ມລອຍຢູ່ມຸມຂວາລຸ່ມ ເພື່ອຖາມ AI ໄດ້ທຸກໜ້າ", "en": "Show the floating button at the bottom right to ask the AI on any page"},
     "set_on":            {"lo": "ເປີດ", "en": "On"},
     "set_off":           {"lo": "ປິດ", "en": "Off"},
     "nt_note":           {"lo": "ການແຈ້ງເຕືອນຈະສະແດງເປັນຂໍ້ຄວາມມຸມຈໍ ໃນຂະນະທີ່ເປີດເວັບຢູ່ເທົ່ານັ້ນ", "en": "Notifications appear as pop-up messages while the site is open"},

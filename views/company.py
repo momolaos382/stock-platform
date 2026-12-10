@@ -14,7 +14,7 @@ from core import data, theme
 from core.i18n import t
 from core.ui import big, esc, md, num, ok, pct
 
-PLOT_CFG = {"displayModeBar": False}
+PLOT_CFG = {"displayModeBar": False, "scrollZoom": False, "doubleClick": False, "showAxisDragHandles": False}   # กราฟล็อก: ลาก/ซูมไม่ได้ ชี้ดูข้อมูลได้อย่างเดียว
 
 
 def _url(u) -> str:
@@ -446,7 +446,7 @@ def income_flow(stock, seg=None):
         return f"rgba({int(h[0:2], 16)},{int(h[2:4], 16)},{int(h[4:6], 16)},{a})"
 
     fig = go.Figure(go.Sankey(
-        arrangement="snap",
+        arrangement="fixed",            # ห้ามลากกล่องของแผนภาพย้ายที่
         node=dict(label=[n[0] for n in nodes], color=[n[1] for n in nodes], pad=22, thickness=16,
                   line=dict(width=0), hovertemplate="%{label}<extra></extra>"),
         link=dict(source=[l[0] for l in links], target=[l[1] for l in links], value=[l[2] for l in links],

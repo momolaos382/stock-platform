@@ -153,8 +153,8 @@ section[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.12); }
   color: var(--side-active-ink); display:grid; place-items:center; font-weight:800; font-size:1.05rem; }
 .brand .mark-img { width: 40px; height: auto; flex: none; display: block; }
 .brand .name .sub { font-weight: 500; color: var(--side-muted); }
-.brand .name { font-weight:800; font-size:1.05rem; color: var(--side-ink); line-height:1.1; }
-.brand .tag { font-size:.72rem; color: var(--side-muted); }
+.brand .name { font-weight:800; font-size:1.3rem; letter-spacing:-.01em; color: var(--side-ink); line-height:1.1; }
+.brand .tag { font-size:.7rem; margin-top:2px; letter-spacing:.04em; color: var(--side-muted); }
 .side-label { font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color: var(--side-muted) !important; margin:.6rem 0 .2rem; }
 
 /* เมนูหลัก: แปลง radio ให้เป็นรายการเมนูแบบเม็ดยา */
@@ -493,7 +493,52 @@ div[data-testid="stDialog"] [data-testid="stExpander"] details { border: 1px sol
 .st-key-set_nav label[data-testid="stRadioOption"]:has(input:checked) { background: var(--surface2); border-color: var(--border); }
 .st-key-set_nav label[data-testid="stRadioOption"] p { font-weight: 600; font-size: .93rem; }
 .st-key-set_nav label[data-testid="stRadioOption"] p span[role="img"] { margin-right: .45rem; vertical-align: -0.2em; }
-@media (min-width: 768px) { .st-key-set_nav { border-right: 1px solid var(--border); padding-right: .8rem; min-height: 420px; } }
+@media (min-width: 768px) { .st-key-set_nav { padding-right: .6rem; min-height: 420px; } }
+/* ===== หน้าต่างตั้งค่า: กลุ่มแถวโค้งมน (สไตล์การตั้งค่าของ Apple) ===== */
+div[data-testid="stDialog"] > div { border-radius: 32px !important; box-shadow: 0 40px 120px -30px rgba(0,0,0,.45); }
+div[data-testid="stDialog"] [role="dialog"] > div:first-child h2 { font-size: 1.5rem; font-weight: 750; letter-spacing: -.01em; }
+.st-key-set_nav label[data-testid="stRadioOption"]:has(input:checked) { background: var(--side-active); border-color: transparent; }
+.st-key-set_nav label[data-testid="stRadioOption"]:has(input:checked) p,
+.st-key-set_nav label[data-testid="stRadioOption"]:has(input:checked) span { color: var(--side-active-ink) !important; }
+.st-key-set_nav label[data-testid="stRadioOption"] { padding: .7rem .9rem; border-radius: 14px; }
+.set-title { font-size: 1.7rem; font-weight: 750; letter-spacing: -.015em; margin: 0 0 .7rem; }
+.set-sub { color: var(--muted); font-size: .92rem; margin: -.3rem 0 .6rem; }
+.set-cap { font-size: .76rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 20px 0 8px 16px; }
+.set-hint { font-size: .8rem; color: var(--muted); padding: 2px 20px 14px; }
+[class*="st-key-setgrp_"] { background: var(--surface2); border-radius: 22px; padding: 0 !important; overflow: hidden; gap: 0 !important; }
+[class*="st-key-setgrp_"] > div:not(:first-child) { border-top: 1px solid var(--border); }
+[class*="st-key-setrow_"] { padding: 12px 20px; min-height: 60px; flex-wrap: nowrap !important; }
+[class*="st-key-setrow_"] > div:first-child { flex: 1 1 0; min-width: 0; }
+[class*="st-key-setctl_"] { flex: 0 0 auto !important; width: auto !important; }
+.set-lab b, .set-who .nm { color: var(--ink) !important; }
+.set-lab b { display: block; font-size: 1rem; font-weight: 650; line-height: 1.35; }
+.set-lab .muted { font-size: .84rem; line-height: 1.4; margin-top: 2px; max-width: 34ch; }
+[class*="st-key-setctl_"] [data-testid="stTextInput"] { width: 250px; }
+[class*="st-key-setgrp_"] div[data-testid="stTextInputRootElement"] { background: var(--surface) !important; }
+[class*="st-key-setgrp_"] div[data-testid="stButtonGroup"] button { background: var(--surface); min-height: 36px; padding: .2rem .9rem; }
+.st-key-set_hero { padding: 20px; }
+.st-key-set_hero > div:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.set-who .nm { font-size: 1.3rem; font-weight: 750; letter-spacing: -.01em; line-height: 1.2; }
+.set-who .un { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.st-key-set_hero_act { margin-left: auto; flex: 0 0 auto !important; width: auto !important; }
+.st-key-set_hero_act [data-testid="stFileUploader"] section,
+.st-key-set_hero_act [data-testid="stFileUploaderDropzone"] { padding: 0 !important; border: 0 !important; background: transparent !important; min-height: 0; }
+.st-key-set_hero_act [data-testid="stFileUploaderDropzoneInstructions"] { display: none; }
+.st-key-set_hero_act button { background: var(--surface) !important; border: 1px solid var(--border) !important; }
+[class*="st-key-setgrp_"] [data-testid="stExpander"] details { border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+[class*="st-key-setgrp_"] [data-testid="stExpander"] summary { padding: 16px 20px; }
+[class*="st-key-setgrp_"] [data-testid="stExpander"] [data-testid="stExpanderDetails"] { padding: 0 20px 18px; }
+.st-key-setrow_logout { padding: 6px 12px; }
+.st-key-setrow_logout button { background: transparent !important; border: 0 !important; width: 100%; justify-content: flex-start; }
+.st-key-setrow_logout button *, .st-key-setrow_logout button p { color: #D64545 !important; }
+.st-key-setrow_logout button:hover { background: rgba(214,69,69,.08) !important; }
+/* สวิตช์แบบ iOS */
+div[data-testid="stDialog"] [data-testid="stCheckbox"] label { margin: 0; }
+div[data-testid="stDialog"] [data-testid="stCheckbox"] label > div:first-of-type { transform: scale(1.35); transform-origin: right center; margin-right: 6px; }
+div[data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:first-of-type { background: var(--side-active) !important; }
+div[data-testid="stDialog"] [data-testid="stCheckbox"] label[data-selected="true"] > div:first-of-type > div { background: var(--side-active-ink) !important; }
+div[data-testid="stDialog"] [data-testid="stToggle"] label > div:first-child,
+div[data-testid="stDialog"] label[data-baseweb="checkbox"] > span:first-child { background: rgba(120,120,128,.32) !important; }
 """
 
 # ---------- เมนูย่อเหลือไอคอน (เฉพาะจอกว้าง ≥ 1024px) ----------
@@ -526,7 +571,7 @@ MINI_CSS = """
   section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] .stElementContainer,
   .st-key-nav, .st-key-nav [data-testid="stRadioGroup"] { width: 100% !important; }
   .brand .mark { flex: none; }
-  .st-key-nav label[data-testid="stRadioOption"] { border-radius: 50% !important; width: 48px !important; height: 48px;
+  .st-key-nav label[data-testid="stRadioOption"] { border-radius: 50% !important; width: 46px !important; height: 46px; box-sizing: border-box;
     margin: 0 auto !important; }
   .st-key-nav div[role="radiogroup"] { gap: .55rem; align-items: center; }
   .brand { justify-content: center; padding: .1rem 0 .5rem; }
@@ -546,6 +591,13 @@ MINI_CSS = """
   section[data-testid="stSidebar"] .st-key-nav { scrollbar-width: none; }
   section[data-testid="stSidebar"] .st-key-nav::-webkit-scrollbar { display: none; }
   [data-testid="stLayoutWrapper"]:has(> .st-key-side_toggle_wrap) { border-top-color: transparent; }
+  /* เกาะไอคอน: ไม่มีเส้นขอบขวาของแถบ, วงกลมเมนูไม่ถูกตัดขอบ และเกาะลอยขึ้นจากพื้นหลังด้วยเงานุ่ม */
+  section[data-testid="stSidebar"] { border: 0 !important; }
+  section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] > div { width: 100% !important; align-items: stretch !important; }
+  section[data-testid="stSidebar"] .st-key-nav { width: 100% !important; margin: 0 !important; padding: 0 !important; overflow-x: hidden !important; overflow-y: auto !important; }
+  section[data-testid="stSidebar"] .st-key-nav div[role="radiogroup"], section[data-testid="stSidebar"] .st-key-nav [data-testid="stRadio"] { width: 100% !important; }
+  section[data-testid="stSidebar"] [data-testid="stSidebarContent"][data-testid="stSidebarContent"] {
+    box-shadow: 0 2px 4px rgba(20,20,30,.04), 0 14px 40px -6px rgba(20,20,30,.18), inset 0 1px 0 rgba(255,255,255,.7) !important; }
   .st-key-side_toggle_wrap { position: relative; }
   .st-key-side_toggle_wrap::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
     width: 32px; height: 1px; background: var(--side-line); }
@@ -836,7 +888,10 @@ def plot_layout(fig, height=320, legend=True):
         hoverlabel=dict(bgcolor=c["surface"], bordercolor=c["border"],
                         font=dict(color=c["ink"], family=FONT_PLOTLY)),
         hovermode="x unified",
+        dragmode=False,                  # ล็อกกราฟ: คลิกลากแล้วไม่ซูม/ไม่ยืดแท่ง (ยังชี้ดูข้อมูลได้)
     )
     fig.update_xaxes(showgrid=False, linecolor=c["border"], tickfont=dict(color=c["muted"]), zeroline=False)
     fig.update_yaxes(gridcolor=c["border"], linecolor="rgba(0,0,0,0)", tickfont=dict(color=c["muted"]), zeroline=False)
+    fig.update_xaxes(fixedrange=True)
+    fig.update_yaxes(fixedrange=True)
     return fig

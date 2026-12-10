@@ -17,7 +17,7 @@ from views import company
 
 QUICK = ["AAPL", "MSFT", "NVDA", "KO", "JPM", "PTT.BK", "CPALL.BK"]
 RANGES = {"1Y": 1, "3Y": 3, "5Y": 5, "10Y": 10}
-PLOT_CFG = {"displayModeBar": False}
+PLOT_CFG = {"displayModeBar": False, "scrollZoom": False, "doubleClick": False, "showAxisDragHandles": False}   # กราฟล็อก: ลาก/ซูมไม่ได้ ชี้ดูข้อมูลได้อย่างเดียว
 
 
 # ---------- การเลือกหุ้น ----------
